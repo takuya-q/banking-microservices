@@ -72,3 +72,22 @@ test {
         events 'passed', 'skipped', 'failed'
     }
 }
+
+subprojects {
+    apply plugin: 'java'
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        testImplementation platform('org.junit:junit-bom:5.10.0')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+    }
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+    }
+}
