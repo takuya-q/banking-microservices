@@ -3,7 +3,7 @@ plugins {
     id 'idea'
 }
 
-group = 'org.example'
+group = 'ru.nebykov'
 version = '1.0-SNAPSHOT'
 
 java {
