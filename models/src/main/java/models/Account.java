@@ -66,6 +66,5 @@ public class Account {
 
     public void addOperation(Operation operation) {
         this.history.add(operation);
-        operation.setAccount(this);
     }
 }

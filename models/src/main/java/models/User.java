@@ -71,11 +71,15 @@ public class User {
     }
 
     public void addFriend(User friend) {
-        this.friendsList.add(friend);
+        if (this.friendsList.add(friend)) {
+            friend.addFriend(this);
+        }
     }
 
     public void removeFriend(User friend) {
-        this.friendsList.remove(friend);
+        if (this.friendsList.remove(friend)) {
+            friend.removeFriend(this);
+        }
     }
 
     public List<Account> getAccounts() {
