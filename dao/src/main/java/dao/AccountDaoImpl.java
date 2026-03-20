@@ -6,6 +6,7 @@ import org.hibernate.Session;
 import org.hibernate.Transaction;
 import org.hibernate.query.Query;
 
+import java.util.List;
 import java.util.Optional;
 
 public class AccountDaoImpl implements AccountDao {
@@ -22,7 +23,7 @@ public class AccountDaoImpl implements AccountDao {
     public void update(Account account) {
         try (Session session = HibernateSessionFactoryUtil.getSessionFactory().openSession()) {
             Transaction transaction = session.beginTransaction();
-            session.merge(session);
+            session.merge(account);
             transaction.commit();
         }
     }
@@ -42,6 +43,15 @@ public class AccountDaoImpl implements AccountDao {
                     ("FROM Account WHERE accountNumber =:accountNumber", Account.class);
             query.setParameter("accountNumber", accountNumber);
             return query.uniqueResultOptional();
+        }
+    }
+
+    @Override
+    public List<Account> findAllByUserId(Long userId) {
+        try (Session session = HibernateSessionFactoryUtil.getSessionFactory().openSession()) {
+            Query<Account> query = session.createQuery("FROM Account WHERE user.id = :userId", Account.class);
+            query.setParameter("userId", userId);
+            return query.list();
         }
     }
 }

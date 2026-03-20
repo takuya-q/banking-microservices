@@ -5,7 +5,6 @@ import models.User;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 
-import java.util.List;
 import java.util.Optional;
 
 public class UserDaoImpl implements UserDao {

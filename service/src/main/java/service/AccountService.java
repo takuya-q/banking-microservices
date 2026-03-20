@@ -12,6 +12,8 @@ import service.exceptions.InvalidAmountException;
 import service.exceptions.SelfActionException;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
 
 public class AccountService {
     private final UserDao userDao;
@@ -22,13 +24,18 @@ public class AccountService {
         this.userDao = userDao;
     }
 
-    public Account createAccount(Long userId, String accountNumber) {
+    public Account createAccount(Long userId) {
         User user = userDao.findById(userId).orElseThrow
                 (() -> new EntityNotFoundException("Пользователь с id " + userId + " не найден"));
+        String accountNumber = UUID.randomUUID().toString();
         Account account = new Account(accountNumber, user);
-        user.addAccount(account);
+
         accountDao.save(account);
         return account;
+    }
+
+    public List<Account> getAccountByUserId(Long userId) {
+        return accountDao.findAllByUserId(userId);
     }
 
     public BigDecimal getBalance(String accountNumber) {
@@ -43,9 +50,10 @@ public class AccountService {
         accountDao.update(account);
     }
 
-    public void withdraw(String accountNumber, BigDecimal amount) {
+    public void withdraw(Long initiatorUserId, String accountNumber, BigDecimal amount) {
         validateAmount(amount);
         Account account = getAccountByNumber(accountNumber);
+        checkOwnership(initiatorUserId, account);
         if (account.getBalance().compareTo(amount) < 0) {
             throw new InsufficientFundsException("Недостаточно средств на счете для снятия");
         }
@@ -54,12 +62,13 @@ public class AccountService {
         accountDao.update(account);
     }
 
-    public void transfer(String fromAccountNumber, String toAccountNumber, BigDecimal amount) {
+    public void transfer(Long initiatorUserId, String fromAccountNumber, String toAccountNumber, BigDecimal amount) {
         validateAmount(amount);
         if (fromAccountNumber.equals(toAccountNumber)) {
             throw new SelfActionException("Нельзя перевести средства на тот же счет");
         }
         Account sourceAccount = getAccountByNumber(fromAccountNumber);
+        checkOwnership(initiatorUserId, sourceAccount);
         Account targetAccount = getAccountByNumber(toAccountNumber);
         User sourceUser = sourceAccount.getUser();
         User targetUser = targetAccount.getUser();
@@ -80,6 +89,12 @@ public class AccountService {
 
         accountDao.update(sourceAccount);
         accountDao.update(targetAccount);
+    }
+
+    private void checkOwnership(Long userId, Account account) {
+        if (!account.getUser().getId().equals(userId)) {
+            throw new SecurityException("Вы можете управлять только своими счетами");
+        }
     }
 
     private BigDecimal getCommissionRate(User sourceUser, User targetUser) {

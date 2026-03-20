@@ -2,6 +2,7 @@ package dao;
 
 import models.Account;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface AccountDao {
@@ -12,4 +13,6 @@ public interface AccountDao {
     Optional<Account> findById(Long id);
 
     Optional<Account> findByAccountNumber(String accountNumber);
+
+    List<Account> findAllByUserId(Long userId);
 }
