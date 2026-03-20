@@ -7,6 +7,6 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
       POSTGRES_DB: banks_lab
-      ports:
-        "5432:5432"
-      restart: unless-stopped
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
