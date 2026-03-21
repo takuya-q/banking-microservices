@@ -70,8 +70,8 @@ public class AccountService {
         Account sourceAccount = getAccountByNumber(fromAccountNumber);
         checkOwnership(initiatorUserId, sourceAccount);
         Account targetAccount = getAccountByNumber(toAccountNumber);
-        User sourceUser = sourceAccount.getUser();
-        User targetUser = targetAccount.getUser();
+        User sourceUser = userDao.findById(sourceAccount.getUser().getId()).orElseThrow();
+        User targetUser = userDao.findById(targetAccount.getUser().getId()).orElseThrow();
 
         BigDecimal commissionRate = getCommissionRate(sourceUser, targetUser);
         BigDecimal commissionAmount = amount.multiply(commissionRate);
@@ -89,6 +89,18 @@ public class AccountService {
 
         accountDao.update(sourceAccount);
         accountDao.update(targetAccount);
+    }
+
+    public BigDecimal getBalance(Long initiatorId, String accountNumber) {
+        Account account = getAccountByNumber(accountNumber);
+        checkOwnership(initiatorId, account);
+        return account.getBalance();
+    }
+
+    public List<Operation> getHistory(Long initiatorId, String accountNumber) {
+        Account account = getAccountByNumber(accountNumber);
+        checkOwnership(initiatorId, account);
+        return accountDao.findHistoryByAccountNumber(accountNumber);
     }
 
     private void checkOwnership(Long userId, Account account) {

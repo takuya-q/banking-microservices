@@ -1,5 +1,6 @@
 package dao;
 
+import models.Operation;
 import utils.HibernateSessionFactoryUtil;
 import models.Account;
 import org.hibernate.Session;
@@ -40,7 +41,7 @@ public class AccountDaoImpl implements AccountDao {
     public Optional<Account> findByAccountNumber(String accountNumber) {
         try (Session session = HibernateSessionFactoryUtil.getSessionFactory().openSession()) {
             Query<Account> query = session.createQuery
-                    ("FROM Account WHERE accountNumber =:accountNumber", Account.class);
+                    ("FROM Account a LEFT JOIN FETCH a.history WHERE accountNumber =:accountNumber", Account.class);
             query.setParameter("accountNumber", accountNumber);
             return query.uniqueResultOptional();
         }
@@ -52,6 +53,17 @@ public class AccountDaoImpl implements AccountDao {
             Query<Account> query = session.createQuery("FROM Account WHERE user.id = :userId", Account.class);
             query.setParameter("userId", userId);
             return query.list();
+        }
+    }
+
+    @Override
+    public List<Operation> findHistoryByAccountNumber(String accountNumber) {
+        try (Session session = HibernateSessionFactoryUtil.getSessionFactory().openSession()) {
+            org.hibernate.query.Query<Account> query = session.createQuery
+                    ("FROM Account a LEFT JOIN FETCH a.history WHERE a.accountNumber = :accNum", Account.class);
+            query.setParameter("accNum", accountNumber);
+            Account account = query.uniqueResult();
+            return account != null ? new java.util.ArrayList<>(account.getHistory()) : java.util.Collections.emptyList();
         }
     }
 }

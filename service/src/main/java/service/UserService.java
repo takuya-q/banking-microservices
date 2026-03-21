@@ -7,6 +7,8 @@ import models.User;
 import service.exceptions.EntityNotFoundException;
 import service.exceptions.SelfActionException;
 
+import java.util.Set;
+
 public class UserService {
     private final UserDao userDao;
 
@@ -39,5 +41,9 @@ public class UserService {
         User friend = getUserById(friendId);
         user.removeFriend(friend);
         userDao.update(user);
+    }
+
+    public Set<User> getFriends(Long userId) {
+        return userDao.findFriendsByUserId(userId);
     }
 }
