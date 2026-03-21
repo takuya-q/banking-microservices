@@ -11,6 +11,8 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private int age;
+
+    @Column(unique = true, nullable = false)
     private String login;
     private String name;
 
