@@ -4,16 +4,14 @@ import dao.AccountDao;
 import dao.UserDao;
 import dao.UserDaoImpl;
 import dao.AccountDaoImpl;
-import models.User;
-import models.Account;
-import models.HairColor;
-import models.Gender;
+import models.*;
 import service.AccountService;
 import service.UserService;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Scanner;
+import java.util.Set;
 
 public class App {
     public static void main(String[] args) {
@@ -80,6 +78,8 @@ public class App {
             System.out.println("5. Снять средства");
             System.out.println("6. Перевод по номеру счета");
             System.out.println("7. Добавить друга по id");
+            System.out.println("8. Список друзей");
+            System.out.println("9. История операций счета");
             System.out.println("0. Выйти из аккаунта");
             System.out.print("> ");
 
@@ -148,6 +148,30 @@ public class App {
                         Long friendId = Long.parseLong(scanner.nextLine());
                         userService.addFriend(user.getId(), friendId);
                         System.out.println("Пользователь добавлен в друзья");
+                        break;
+                    case "8":
+                        Set<User> friends = userService.getFriends(user.getId());
+                        if (friends.isEmpty()) {
+                            System.out.println("У вас нет друзей в списке");
+                        } else {
+                            System.out.println("Вашт друзья: ");
+                            for (User friend : friends) {
+                                System.out.println("id: " + friend.getId() + " | Имя: " + friend.getName());
+                            }
+                        }
+                        break;
+                    case "9":
+                        System.out.print("Введите номер вашего счета: ");
+                        String historyAccount = scanner.nextLine();
+                        List<Operation> history = accountService.getHistory(user.getId(), historyAccount);
+                        if (history.isEmpty()) {
+                            System.out.println("История операции пуста");
+                        } else {
+                            System.out.println("История операций по счету " + historyAccount + " : ");
+                            for (Operation op : history) {
+                                System.out.println(op.getTimestamp() + " " + op.getType() + " Сумма: " + op.getAmount());
+                            }
+                        }
                         break;
                     case "0":
                         loggedIn = false;
