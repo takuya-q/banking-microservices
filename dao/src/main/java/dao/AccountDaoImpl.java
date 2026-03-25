@@ -7,6 +7,8 @@ import org.hibernate.Session;
 import org.hibernate.Transaction;
 import org.hibernate.query.Query;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -59,11 +61,11 @@ public class AccountDaoImpl implements AccountDao {
     @Override
     public List<Operation> findHistoryByAccountNumber(String accountNumber) {
         try (Session session = HibernateSessionFactoryUtil.getSessionFactory().openSession()) {
-            org.hibernate.query.Query<Account> query = session.createQuery
+            Query<Account> query = session.createQuery
                     ("FROM Account a LEFT JOIN FETCH a.history WHERE a.accountNumber = :accNum", Account.class);
             query.setParameter("accNum", accountNumber);
             Account account = query.uniqueResult();
-            return account != null ? new java.util.ArrayList<>(account.getHistory()) : java.util.Collections.emptyList();
+            return account != null ? new ArrayList<>(account.getHistory()) : Collections.emptyList();
         }
     }
 }

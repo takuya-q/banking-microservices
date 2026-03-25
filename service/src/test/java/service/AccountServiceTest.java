@@ -13,7 +13,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import service.exceptions.InsufficientFundsException;
 
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -149,7 +151,7 @@ public class AccountServiceTest {
         when(targetUser.getId()).thenReturn(targetUserId);
         when(userDao.findById(sourceUserId)).thenReturn(Optional.of(sourceUser));
         when(userDao.findById(targetUserId)).thenReturn(Optional.of(targetUser));
-        when(sourceUser.getFriendsList()).thenReturn(java.util.Set.of(targetUser));
+        when(sourceUser.getFriendsList()).thenReturn(Set.of(targetUser));
 
         Account sourceAccount = new Account(fromAccountNumber, sourceUser);
         sourceAccount.setBalance(new BigDecimal("500.00"));
@@ -187,7 +189,7 @@ public class AccountServiceTest {
 
         when(sourceUser.getId()).thenReturn(sourceUserId);
         when(targetUser.getId()).thenReturn(targetUserId);
-        when(sourceUser.getFriendsList()).thenReturn(java.util.Collections.emptySet());
+        when(sourceUser.getFriendsList()).thenReturn(Collections.emptySet());
 
         when(userDao.findById(sourceUserId)).thenReturn(Optional.of(sourceUser));
         when(userDao.findById(targetUserId)).thenReturn(Optional.of(targetUser));

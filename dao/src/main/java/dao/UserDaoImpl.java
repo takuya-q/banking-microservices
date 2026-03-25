@@ -6,6 +6,8 @@ import models.User;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
@@ -44,7 +46,7 @@ public class UserDaoImpl implements UserDao {
             Query<User> query = session.createQuery("FROM User u LEFT JOIN FETCH u.friendsList WHERE u.id = :userId", User.class);
             query.setParameter("userId", userId);
             User user = query.uniqueResult();
-            return user != null ? new java.util.HashSet<>(user.getFriendsList()) : java.util.Collections.emptySet();
+            return user != null ? new HashSet<>(user.getFriendsList()) : Collections.emptySet();
         }
     }
 }
