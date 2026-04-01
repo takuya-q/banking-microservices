@@ -1,41 +1,54 @@
 package service;
 
-import dao.AccountDao;
-import dao.UserDao;
+import dao.AccountRepository;
+import dao.UserRepository;
+import entity.AccountEntity;
+import entity.OperationEntity;
+import entity.UserEntity;
 import models.Account;
 import models.Operation;
 import models.OperationType;
 import models.User;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 import service.exceptions.EntityNotFoundException;
 import service.exceptions.InsufficientFundsException;
 import service.exceptions.InvalidAmountException;
 import service.exceptions.SelfActionException;
+import service.mapper.AccountMapper;
+import service.mapper.UserMapper;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+@Service
 public class AccountService {
-    private final UserDao userDao;
-    private final AccountDao accountDao;
+    @Autowired
+    private AccountRepository accountRepository;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private UserMapper userMapper;
+    @Autowired
+    private AccountMapper accountMapper;
 
-    public AccountService(UserDao userDao, AccountDao accountDao) {
-        this.accountDao = accountDao;
-        this.userDao = userDao;
+    public AccountService(UserRepository userRepository, AccountRepository accountRepository) {
+        this.accountRepository = accountRepository;
+        this.userRepository = userRepository;
     }
 
     public Account createAccount(Long userId) {
-        User user = userDao.findById(userId).orElseThrow
+        UserEntity userEntity = userRepository.findById(userId).orElseThrow
                 (() -> new EntityNotFoundException("Пользователь с id " + userId + " не найден"));
         String accountNumber = UUID.randomUUID().toString();
-        Account account = new Account(accountNumber, user);
-
-        accountDao.save(account);
-        return account;
+        AccountEntity accountEntity = new AccountEntity(accountNumber, userEntity);
+        accountRepository.save(accountEntity);
+        return accountMapper.mapToDomain(accountEntity);
     }
 
-    public List<Account> getAccountByUserId(Long userId) {
-        return accountDao.findAllByUserId(userId);
+    public List<AccountEntity> getAccountByUserId(Long userId) {
+        return accountRepository.findAllByUserId(userId);
     }
 
     public BigDecimal getBalance(String accountNumber) {
@@ -47,7 +60,7 @@ public class AccountService {
         Account account = getAccountByNumber(accountNumber);
         account.setBalance(account.getBalance().add(amount));
         account.addOperation(new Operation(amount, OperationType.DEPOSIT, account));
-        accountDao.update(account);
+        accountRepository.save(accountMapper.mapToEntity(account));
     }
 
     public void withdraw(Long initiatorUserId, String accountNumber, BigDecimal amount) {
@@ -59,7 +72,7 @@ public class AccountService {
         }
         account.setBalance(account.getBalance().subtract(amount));
         account.addOperation(new Operation(amount, OperationType.WITHDRAWAL, account));
-        accountDao.update(account);
+        accountRepository.save(accountMapper.mapToEntity(account));
     }
 
     public void transfer(Long initiatorUserId, String fromAccountNumber, String toAccountNumber, BigDecimal amount) {
@@ -70,8 +83,8 @@ public class AccountService {
         Account sourceAccount = getAccountByNumber(fromAccountNumber);
         checkOwnership(initiatorUserId, sourceAccount);
         Account targetAccount = getAccountByNumber(toAccountNumber);
-        User sourceUser = userDao.findById(sourceAccount.getUser().getId()).orElseThrow();
-        User targetUser = userDao.findById(targetAccount.getUser().getId()).orElseThrow();
+        User sourceUser = userMapper.mapToDomain(userRepository.findById(sourceAccount.getUser().getId()).orElseThrow());
+        User targetUser = userMapper.mapToDomain(userRepository.findById(targetAccount.getUser().getId()).orElseThrow());
 
         BigDecimal commissionRate = getCommissionRate(sourceUser, targetUser);
         BigDecimal commissionAmount = amount.multiply(commissionRate);
@@ -87,8 +100,8 @@ public class AccountService {
         sourceAccount.addOperation(new Operation(totalDeduction, OperationType.TRANSFER, sourceAccount));
         targetAccount.addOperation(new Operation(amount, OperationType.TRANSFER, targetAccount));
 
-        accountDao.update(sourceAccount);
-        accountDao.update(targetAccount);
+        accountRepository.save(accountMapper.mapToEntity(sourceAccount));
+        accountRepository.save(accountMapper.mapToEntity(targetAccount));
     }
 
     public BigDecimal getBalance(Long initiatorId, String accountNumber) {
@@ -97,10 +110,10 @@ public class AccountService {
         return account.getBalance();
     }
 
-    public List<Operation> getHistory(Long initiatorId, String accountNumber) {
+    public List<OperationEntity> getHistory(Long initiatorId, String accountNumber) {
         Account account = getAccountByNumber(accountNumber);
         checkOwnership(initiatorId, account);
-        return accountDao.findHistoryByAccountNumber(accountNumber);
+        return accountRepository.findHistoryByAccountNumber(accountNumber);
     }
 
     private void checkOwnership(Long userId, Account account) {
@@ -124,8 +137,9 @@ public class AccountService {
     }
 
     public Account getAccountByNumber(String accountNumber) {
-        return accountDao.findByAccountNumber(accountNumber).orElseThrow
+        AccountEntity accountEntity = accountRepository.findByAccountNumber(accountNumber).orElseThrow
                 (() -> new EntityNotFoundException("Счет " + accountNumber + " не найден"));
+        return accountMapper.mapToDomain(accountEntity);
     }
 
     private void validateAmount(BigDecimal amount) {

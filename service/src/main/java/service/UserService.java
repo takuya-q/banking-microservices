@@ -1,49 +1,60 @@
 package service;
 
-import dao.UserDao;
+import dao.UserRepository;
+import entity.UserEntity;
 import models.Gender;
 import models.HairColor;
 import models.User;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 import service.exceptions.EntityNotFoundException;
 import service.exceptions.SelfActionException;
+import service.mapper.UserMapper;
 
 import java.util.Set;
 
+@Service
 public class UserService {
-    private final UserDao userDao;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private UserMapper userMapper;
 
-    public UserService(UserDao userDao) {
-        this.userDao = userDao;
-    }
 
     public User createUser(String login, String name, int age, Gender gender, HairColor hairColor) {
-        User user = new User(login, name, age, gender, hairColor);
-        userDao.save(user);
-        return user;
+        UserEntity userEntity = new UserEntity(login, name, age, gender, hairColor);
+        userRepository.save(userEntity);
+        return userMapper.mapToDomain(userEntity);
     }
 
     public User getUserById(Long id) {
-        return userDao.findById(id).orElseThrow(() -> new EntityNotFoundException("Пользователь с id " + id + " не найден"));
+        UserEntity userEntity = userRepository.findById(id).orElseThrow(
+                () -> new EntityNotFoundException("Пользователя с id: " + id + " не найден"));
+        return userMapper.mapToDomain(userEntity);
     }
 
     public void addFriend(Long userId, Long friendId) {
         if (userId.equals(friendId)) {
             throw new SelfActionException("Пользователь не может добавить себя в друзья");
         }
-        User user = getUserById(userId);
-        User friend = getUserById(friendId);
-        user.addFriend(friend);
-        userDao.update(user);
+        UserEntity userEntity = userRepository.findById(userId).orElseThrow
+                (() -> new EntityNotFoundException("Пользователь с id: " + userId + " не найден"));
+        UserEntity friend = userRepository.findById(friendId).orElseThrow
+                ((() -> new EntityNotFoundException("Пользователь с id: " + friendId + " не найден")));
+        userEntity.addFriend(friend);
+        userRepository.save(userEntity);
     }
 
     public void removeFriend(Long userId, Long friendId) {
-        User user = getUserById(userId);
-        User friend = getUserById(friendId);
-        user.removeFriend(friend);
-        userDao.update(user);
+        UserEntity userEntity = userRepository.findById(userId).orElseThrow
+                ((() -> new EntityNotFoundException("Пользователь с id: " + userId + " не найден")));
+        UserEntity friend = userRepository.findById(friendId).orElseThrow
+                ((() -> new EntityNotFoundException("Пользователь с id: " + userId + " не найден")));
+        userEntity.removeFriend(friend);
+        userRepository.save(userEntity);
     }
 
-    public Set<User> getFriends(Long userId) {
-        return userDao.findFriendsByUserId(userId);
+    public Set<User> findAllFriends(Long userId) {
+        return userMapper.SetMapToDomain(userRepository.findAllByFriendsUserId(userId)).getFriendsList();
     }
 }
