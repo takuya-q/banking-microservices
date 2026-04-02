@@ -7,6 +7,7 @@ import models.HairColor;
 import models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import service.exceptions.EntityNotFoundException;
 import service.exceptions.SelfActionException;
 import service.mapper.UserMapper;
@@ -33,6 +34,7 @@ public class UserService {
         return userMapper.mapToDomain(userEntity);
     }
 
+    @Transactional
     public void addFriend(Long userId, Long friendId) {
         if (userId.equals(friendId)) {
             throw new SelfActionException("Пользователь не может добавить себя в друзья");
@@ -45,6 +47,7 @@ public class UserService {
         userRepository.save(userEntity);
     }
 
+    @Transactional
     public void removeFriend(Long userId, Long friendId) {
         UserEntity userEntity = userRepository.findById(userId).orElseThrow
                 ((() -> new EntityNotFoundException("Пользователь с id: " + userId + " не найден")));
@@ -55,6 +58,6 @@ public class UserService {
     }
 
     public Set<User> findAllFriends(Long userId) {
-        return userMapper.SetMapToDomain(userRepository.findAllByFriendsUserId(userId)).getFriendsList();
+        return userMapper.SetMapToDomain(userRepository.findAllByFriendsListId(userId)).getFriendsList();
     }
 }

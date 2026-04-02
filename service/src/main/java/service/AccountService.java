@@ -11,6 +11,7 @@ import models.OperationType;
 import models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import service.exceptions.EntityNotFoundException;
 import service.exceptions.InsufficientFundsException;
 import service.exceptions.InvalidAmountException;
@@ -55,6 +56,7 @@ public class AccountService {
         return getAccountByNumber(accountNumber).getBalance();
     }
 
+    @Transactional
     public void deposit(String accountNumber, BigDecimal amount) {
         validateAmount(amount);
         Account account = getAccountByNumber(accountNumber);
@@ -62,7 +64,7 @@ public class AccountService {
         account.addOperation(new Operation(amount, OperationType.DEPOSIT, account));
         accountRepository.save(accountMapper.mapToEntity(account));
     }
-
+    @Transactional
     public void withdraw(Long initiatorUserId, String accountNumber, BigDecimal amount) {
         validateAmount(amount);
         Account account = getAccountByNumber(accountNumber);
@@ -75,6 +77,7 @@ public class AccountService {
         accountRepository.save(accountMapper.mapToEntity(account));
     }
 
+    @Transactional
     public void transfer(Long initiatorUserId, String fromAccountNumber, String toAccountNumber, BigDecimal amount) {
         validateAmount(amount);
         if (fromAccountNumber.equals(toAccountNumber)) {
@@ -110,10 +113,10 @@ public class AccountService {
         return account.getBalance();
     }
 
-    public List<OperationEntity> getHistory(Long initiatorId, String accountNumber) {
+    public List<Operation> getHistory(Long initiatorId, String accountNumber) {
         Account account = getAccountByNumber(accountNumber);
         checkOwnership(initiatorId, account);
-        return accountRepository.findHistoryByAccountNumber(accountNumber);
+        return account.getHistory();
     }
 
     private void checkOwnership(Long userId, Account account) {

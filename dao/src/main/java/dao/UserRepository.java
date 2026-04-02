@@ -4,13 +4,13 @@ import entity.UserEntity;
 import models.Gender;
 import models.HairColor;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.Set;
 
+@Repository
 public interface UserRepository extends JpaRepository<UserEntity, Long> {
-    Object save(UserEntity userEntity);
+    Set<UserEntity> findAllByGenderAndHairColor(Gender gender, HairColor hairColor);
 
-    Set<UserEntity> findAllByGenderAndColor(Gender gender, HairColor hairColor);
-
-    Set<UserEntity> findAllByFriendsUserId(Long id);
+    Set<UserEntity> findAllByFriendsListId(Long id);
 }
