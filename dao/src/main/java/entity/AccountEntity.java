@@ -65,7 +65,11 @@ public class AccountEntity {
     }
 
     public List<OperationEntity> getHistory() {
-        return Collections.unmodifiableList(history);
+        return history;
+    }
+
+    public void setHistory(List<OperationEntity> history) {
+        this.history = history;
     }
 
     public void addOperation(OperationEntity operation) {
