@@ -43,4 +43,8 @@ public class Operation {
     public Account getAccount() {
         return account;
     }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 }

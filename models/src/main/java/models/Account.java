@@ -53,6 +53,10 @@ public class Account {
         return Collections.unmodifiableList(history);
     }
 
+    public void setHistory(List<Operation> history) {
+        this.history = history;
+    }
+
     public void addOperation(Operation operation) {
         this.history.add(operation);
     }
