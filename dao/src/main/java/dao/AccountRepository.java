@@ -1,8 +1,7 @@
 package dao;
 
 import entity.AccountEntity;
-import entity.OperationEntity;
-import models.OperationType;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -13,5 +12,9 @@ import java.util.Optional;
 public interface AccountRepository extends JpaRepository<AccountEntity, Long> {
     List<AccountEntity> findAllByUserId(Long id);
 
-    Optional<AccountEntity> findByAccountNumber(String accountNumber);
+    AccountEntity findByAccountNumber(String accountNumber);
+
+    @Override
+    @EntityGraph(attributePaths = {"user"})
+    List<AccountEntity> findAll();
 }
