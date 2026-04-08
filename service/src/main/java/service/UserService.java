@@ -13,6 +13,7 @@ import service.exceptions.SelfActionException;
 import service.mapper.UserMapper;
 
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class UserService {
@@ -28,6 +29,7 @@ public class UserService {
         return userMapper.mapToDomain(userEntity);
     }
 
+    @Transactional(readOnly = true)
     public User getUserById(Long id) {
         UserEntity userEntity = userRepository.findById(id).orElseThrow(
                 () -> new EntityNotFoundException("Пользователя с id: " + id + " не найден"));
@@ -52,12 +54,23 @@ public class UserService {
         UserEntity userEntity = userRepository.findById(userId).orElseThrow
                 ((() -> new EntityNotFoundException("Пользователь с id: " + userId + " не найден")));
         UserEntity friend = userRepository.findById(friendId).orElseThrow
-                ((() -> new EntityNotFoundException("Пользователь с id: " + userId + " не найден")));
+                ((() -> new EntityNotFoundException("Пользователь с id: " + friendId + " не найден")));
         userEntity.removeFriend(friend);
         userRepository.save(userEntity);
     }
 
+    @Transactional(readOnly = true)
     public Set<User> findAllFriends(Long userId) {
-        return userMapper.SetMapToDomain(userRepository.findAllByFriendsListId(userId)).getFriendsList();
+        if(userRepository.findById(userId).isEmpty()){
+            throw new EntityNotFoundException("Пользователь с id: " + userId + " не найден");
+        }
+        return userMapper.SetMapToDomain(userRepository.findAllByFriendsListId(userId));
+    }
+
+    @Transactional(readOnly = true)
+    public Set<User> findAllUsersWithFilter(Gender gender, HairColor hairColor) {
+        Set<UserEntity> userEntitySet = userRepository.findAllByGenderAndHairColor(gender, hairColor);
+        return userEntitySet.stream().map(userEntity -> userMapper.mapToDomain(userEntity))
+                .collect(Collectors.toSet());
     }
 }
