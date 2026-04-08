@@ -25,8 +25,8 @@ public class UserMapper {
         return userEntity;
     }
 
-    public User SetMapToDomain(Set<UserEntity> userEntities) {
-        if (userEntities == null) return (User) Collections.emptySet();
-        return (User) userEntities.stream().map(this::mapToDomain).collect(Collectors.toSet());
+    public Set<User> SetMapToDomain(Set<UserEntity> userEntities) {
+        if (userEntities == null) return Collections.emptySet();
+        return userEntities.stream().map(this::mapToDomain).collect(Collectors.toSet());
     }
 }
