@@ -10,11 +10,13 @@ import java.util.Optional;
 
 @Repository
 public interface AccountRepository extends JpaRepository<AccountEntity, Long> {
+    @EntityGraph(attributePaths = {"user", "history"})
     List<AccountEntity> findAllByUserId(Long id);
 
+    @EntityGraph(attributePaths = {"user", "history"})
     AccountEntity findByAccountNumber(String accountNumber);
 
     @Override
-    @EntityGraph(attributePaths = {"user"})
+    @EntityGraph(attributePaths = {"user", "history"})
     List<AccountEntity> findAll();
 }

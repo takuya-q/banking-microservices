@@ -14,5 +14,6 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
     @EntityGraph(attributePaths = {"friendsList", "accounts"})
     Set<UserEntity> findAllByGenderAndHairColor(Gender gender, HairColor hairColor);
 
+    @EntityGraph(attributePaths = {"friendsList", "accounts"})
     Set<UserEntity> findAllByFriendsListId(Long id);
 }
