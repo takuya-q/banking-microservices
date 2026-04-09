@@ -16,4 +16,6 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
 
     @EntityGraph(attributePaths = {"friendsList", "accounts"})
     Set<UserEntity> findAllByFriendsListId(Long id);
+
+    boolean existsByLogin(String login);
 }

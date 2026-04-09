@@ -31,7 +31,8 @@ public class UserController {
 
     @PostMapping
     @Operation(summary = "Создание пользователя")
-    @ApiResponses(value = {@ApiResponse(responseCode = "200", description = "Пользователь успешно создан")})
+    @ApiResponses(value = {@ApiResponse(responseCode = "200", description = "Пользователь успешно создан"),
+    @ApiResponse(responseCode = "409", description = "Пользователь с таким логином уже существует", content = @Content)})
     public UserResponse create(@RequestBody UserCreateRequest userCreateRequest) {
         User user = userService.createUser(userCreateRequest.getLogin(), userCreateRequest.getName(),
                 userCreateRequest.getAge(), userCreateRequest.getGender(), userCreateRequest.getHairColor());

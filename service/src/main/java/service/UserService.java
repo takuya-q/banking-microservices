@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import service.exceptions.EntityNotFoundException;
 import service.exceptions.SelfActionException;
+import service.exceptions.UserAlreadyExistsException;
 import service.mapper.UserMapper;
 
 import java.util.Set;
@@ -24,6 +25,9 @@ public class UserService {
 
 
     public User createUser(String login, String name, int age, Gender gender, HairColor hairColor) {
+        if(userRepository.existsByLogin(login)){
+            throw new UserAlreadyExistsException("Пользователь с логином: " + login + " уже существует");
+        }
         UserEntity userEntity = new UserEntity(login, name, age, gender, hairColor);
         userRepository.save(userEntity);
         return userMapper.mapToDomain(userEntity);
