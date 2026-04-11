@@ -137,14 +137,12 @@ public class AccountService {
         accountMapper.updateEntityFromDomain(targetAccount, targetAccountEntity);
     }
 
-    @Transactional(readOnly = true)
     public BigDecimal getBalance(Long initiatorId, String accountNumber) {
         Account account = getAccountByNumber(accountNumber);
         checkOwnership(initiatorId, account);
         return account.getBalance();
     }
 
-    @Transactional(readOnly = true)
     public List<Operation> getHistory(Long initiatorId, String accountNumber) {
         Account account = getAccountByNumber(accountNumber);
         checkOwnership(initiatorId, account);
@@ -171,7 +169,6 @@ public class AccountService {
         return new BigDecimal("0.10");
     }
 
-    @Transactional(readOnly = true)
     public Account getAccountByNumber(String accountNumber) {
         AccountEntity accountEntity = accountRepository.findByAccountNumber(accountNumber);
         if (accountEntity == null) {
@@ -186,14 +183,12 @@ public class AccountService {
         }
     }
 
-    @Transactional(readOnly = true)
     public List<Account> getAllAccounts() {
         List<AccountEntity> accountEntityList = accountRepository.findAll();
         return accountEntityList.stream().map(accountEntity -> accountMapper.mapToDomain(accountEntity))
                 .collect(Collectors.toList());
     }
 
-    @Transactional(readOnly = true)
     public List<Operation> getOperationWithFiler(OperationType operationType, Long accountId) {
         List<OperationEntity> operationEntityList = operationRepository.findAllByTypeAndAccountId(operationType, accountId);
         return operationMapper.mapEntityListToDomain(operationEntityList);
