@@ -1,5 +1,6 @@
-rootProject.name = 'lab3'
+rootProject.name = 'lab5'
 include 'models'
 include 'service'
 include 'controller'
 include 'dao'
+include 'rates-service'
