@@ -5,27 +5,34 @@ import controller.dto.request.TransferRequest;
 import controller.dto.request.WithdrawRequest;
 import controller.dto.response.AccountBalanceResponse;
 import controller.dto.response.AccountResponse;
+import controller.dto.response.CurrencyBalanceResponse;
 import controller.mapper.AccountDTOMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import models.Account;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import service.AccountService;
+import service.CurrencyService;
+import service.exceptions.InvalidCurrencyException;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
 
 @RestController
 @RequestMapping("/api/accounts")
 public class AccountController {
     private final AccountService accountService;
     private final AccountDTOMapper accountDTOMapper;
+    private final CurrencyService currencyService;
 
-    public AccountController(AccountService accountService, AccountDTOMapper accountDTOMapper) {
+    public AccountController(AccountService accountService, AccountDTOMapper accountDTOMapper, CurrencyService currencyService) {
         this.accountService = accountService;
         this.accountDTOMapper = accountDTOMapper;
+        this.currencyService = currencyService;
     }
 
     @PostMapping("/account/{userId}")
@@ -97,5 +104,22 @@ public class AccountController {
     public List<AccountResponse> getAllAccounts() {
         List<Account> accountList = accountService.getAllAccounts();
         return accountDTOMapper.mapToListResponse(accountList);
+    }
+
+    @GetMapping("/account/{accountNumber}/balance")
+    @Operation(summary = "Получить баланс счёта в указанной валюте")
+    @ApiResponses(value = {@ApiResponse(responseCode = "200", description = "Баланс успешно сконвертирован"),
+            @ApiResponse(responseCode = "400", description = "Неверный код валюты"),
+            @ApiResponse(responseCode = "404", description = "Счет не найден"),
+            @ApiResponse(responseCode = "502", description = "Сервис курсов недоступен или курс не найден")})
+    public CurrencyBalanceResponse getAccountBalanceInCurrency(@PathVariable("accountNumber") String accountNumber,
+                                                               @RequestParam(name = "currency", defaultValue = "RUB")
+                                                               String currency) throws ExecutionException, InterruptedException {
+        if (currency == null || currency.trim().length() != 3) {
+            throw new InvalidCurrencyException("Код валюты должен состоять ровно из 3 символов.");
+        }
+        String targetCurrency = currency.toUpperCase();
+        BigDecimal convertedBalance = currencyService.getConvertedBalance(accountNumber, targetCurrency);
+        return new CurrencyBalanceResponse(convertedBalance);
     }
 }
