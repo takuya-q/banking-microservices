@@ -1,46 +1,54 @@
 # Microservices Banking System with Message Broker
-Этот проект представляет собой распределенную банковскую систему, состоящую из двух Spring Boot микросервисов, взаимодействующих через брокер сообщений (Apache Kafka). Проект демонстрирует реализацию как асинхронного потока событий (fire-and-forget), так и паттерна Request-Reply через брокер.
 
-## Архитектура системы
-Система состоит из двух независимых сервисов:
-1. bank-service (Основной банковский сервис):
-* Управляет счетами пользователей, обрабатывает транзакции (пополнение, снятие, переводы)
-* Все внутренние операции и хранение балансов осуществляются в базовой валюте (рублях).
-* Слушает поток валютных котировок из брокера и кэширует актуальные курсы.
-* Предоставляет API для получения баланса счёта в выбранной иностранной валюте (например, USD, EUR), конвертируя базовый баланс по актуальному курсу.
-2. rates-service (Сервис котировок):
-* Генерирует и симулирует изменение курсов валют (с настраиваемой периодичностью и диапазоном колебаний).
-* Асинхронно публикует обновления курсов (котировки) в топик/очередь брокера сообщений.
-* Обрабатывает точечные запросы (через Request-Reply) от bank-service на получение конкретного курса, если тот отсутствует в кэше.
+A distributed banking system built with two Spring Boot microservices communicating over **Apache Kafka**. The project demonstrates both asynchronous event streaming (fire-and-forget) and the **Request-Reply** pattern over a message broker.
 
-## Технологический стек
-* Java / Spring Boot
-* Message Broker: Apache Kafka (с использованием KafkaTemplate, ReplyingKafkaTemplate, @KafkaListener).
-* База данных: PostgreSQL.
+## System Architecture
 
-## Как запустить проект
-### Требования
+The system consists of two independent services:
+
+1. **`bank-service` (Core Banking Service):**
+   * Manages user accounts and processes transactions (deposits, withdrawals, transfers).
+   * Stores balances and executes all internal operations in the base currency (RUB).
+   * Consumes currency exchange rate updates from Kafka and caches the latest rates.
+   * Exposes an API to query account balances in a target foreign currency (e.g., USD, EUR) using the latest exchange rate.
+2. **`rates-service` (Exchange Rates Service):**
+   * Generates and simulates currency rate updates with configurable intervals and fluctuation ranges.
+   * Asynchronously publishes rate updates to a Kafka topic.
+   * Handles point-to-point Request-Reply queries from `bank-service` when a requested rate is missing from the cache.
+
+## Tech Stack
+
+* **Java 17+ / Spring Boot**
+* **Message Broker:** Apache Kafka (`KafkaTemplate`, `ReplyingKafkaTemplate`, `@KafkaListener`)
+* **Database:** PostgreSQL
+* **Build & Infrastructure:** Gradle, Docker Compose
+
+## Getting Started
+
+### Prerequisites
 * Java 17+
 * Gradle
-* Запущенный экземпляр брокера сообщений (рекомендуется использовать Docker Compose).
+* A running Apache Kafka instance (Docker Compose is recommended)
 
-### Запуск инфраструктуры (Docker)
-Запустите брокер сообщений:
+### 1. Start Infrastructure (Docker)
 ```bash
 docker-compose up -d
 ```
 
-### Запуск сервисов
-1. Запустите сервис котировок:
+### 2. Run the Services
+Start the exchange rates service:
 ```bash
 ./gradlew :rates-service:bootRun
 ```
-2. Запустите основной сервис банка:
+
+Start the core banking service:
 ```bash
 ./gradlew :bank-service:bootRun
 ```
-## Примеры API (bank-service)
-Получение баланса в иностранной валюте:
+
+## API Example (`bank-service`)
+
+Get an account balance converted to a foreign currency:
 ```http
 GET /accounts/{id}/balance?currency=USD
 ```
